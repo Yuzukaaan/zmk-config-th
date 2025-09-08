@@ -59,9 +59,9 @@
         DEFAULT_WIN {
             bindings = <
                 // USB接続時のキー配置（右上から左下）
-                &mkp MB2   &kp BSPC   &kp RET    &kp C_NEXT
-                &mkp MB3   &kp SPACE &kp LC(N0)   &kp C_PP
-                &mkp MB1   &kp TAB    &kp LS(TAB)  &kp C_PREV
+                &mkp MB2   &kp T   &kp RET    &kp C_NEXT
+                &mkp MB3   &kp LS(TAB) &kp LC(N0)   &kp C_PP
+                &mkp MB1   &kp TAB    &kp F  &kp C_PREV
 
                 // マウス操作（コピー・ペースト）
                 &kp LC(C) &kp LC(V)
@@ -74,14 +74,14 @@
                 &to DEFAULT_WIN &kp F12 &to DEFAULT_MAC
 
                 // サイドボタン（ファンクションキー）
-                &kp K_FORWARD &kp K_BACK &kp C_VOL_UP &kp C_VOL_DN
+                &kp LA(RIGHT) &kp LA(LEFT) &kp LA(TAB) &kp LA(LS(TAB))
 
                 // バックボタン（Bluetoothデバイス選択）
                 &bt BT_SEL 0 &bt BT_SEL 1
             >;
 
             // エンコーダーの回転に応じた動作
-            sensor-bindings = <&rot_kp LA(LS(TAB)) LA(TAB)>, <&scroll_move_y>, <&rot_kp RIGHT LEFT>;
+            sensor-bindings = <&rot_kp C_VOL_DN C_VOL_UP>, <&scroll_move_y>, <&rot_kp RIGHT LEFT>;
         };
 
         // macOS用レイヤー
