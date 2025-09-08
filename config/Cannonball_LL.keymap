@@ -4,124 +4,142 @@
 #include <dt-bindings/zmk/pointing.h>
 #include <dt-bindings/zmk/input_transform.h>
 
+// レイヤー定義（Windows, Mac, Scroll）
 #define DEFAULT_WIN 0
 #define DEFAULT_MAC 1
 #define SCROLL 2
 
 / {
-    /* Behaviors */
-    // スクロール設定
+    /* スクロール動作の設定 */
     msc {
-        acceleration-exponent = <0>;      // 0
-        time-to-max-speed-ms = <200>;     // 300
-        delay-ms = <5>;                   // 10
+        acceleration-exponent = <0>;      // 加速度の指数（0 = 加速なし）
+        time-to-max-speed-ms = <200>;     // 最大速度に達するまでの時間（ms）
+        delay-ms = <5>;                   // スクロールの遅延（ms）
     };
+
+    /* カスタム動作（Behaviors） */
     behaviors {
-        // エンコーダー：キー
+        // エンコーダー回転でキー入力を送信
         rot_kp: sensor_rotate_kp {
             compatible = "zmk,behavior-sensor-rotate-var";
             #sensor-binding-cells = <2>;
-            bindings = <&kp>, <&kp>;
+            bindings = <&kp>, <&kp>; // 回転方向ごとにキーを割り当て
         };
 
-        // エンコーダー：マウススクロール 
+        // エンコーダー回転でマウススクロール（tap-ms短め）
         rot_msc: sensor_rotate_msc {
              compatible = "zmk,behavior-sensor-rotate-var";
              #sensor-binding-cells = <2>;
-             tap-ms = <20>;
+             tap-ms = <20>; // 回転検出のしきい値（ms）
              bindings = <&msc>, <&msc>;
         };
 
-        // エンコーダー：マウススクロール(MOVE_Y)
+        // Y軸方向のスクロール（上下）
         scroll_move_y: sensor_rotate_msc_for_move_y {
             compatible = "zmk,behavior-sensor-rotate";
             #sensor-binding-cells = <0>;
-            bindings = <&msc MOVE_Y(20)>, <&msc MOVE_Y(-20)>;
-            // tap-ms下限メモ Yの値で可変: Y(15) <81>, Y(20) <65>, Y(25) <49>
-            tap-ms = <65>;
+            bindings = <&msc MOVE_Y(20)>, <&msc MOVE_Y(-20)>; // 上下スクロール
+            tap-ms = <80>; // MOVE_Yの値に応じて調整
         };
 
-        // エンコーダー：マウススクロール(MOVE_X)
+        // X軸方向のスクロール（左右）
         scroll_move_x: sensor_rotate_msc_for_move_x {
             compatible = "zmk,behavior-sensor-rotate";
             #sensor-binding-cells = <0>;
-            bindings = <&msc MOVE_X(20)>, <&msc MOVE_X(-20)>;
-            // tap-ms下限メモ Xの値で可変: X(15) <81>, X(20) <65>, X(25) <49>
-            tap-ms = <65>;
+            bindings = <&msc MOVE_X(20)>, <&msc MOVE_X(-20)>; // 左右スクロール
+            tap-ms = <65>; // MOVE_Xの値に応じて調整
         };
     };
 
-    /* キーマップ */
+    /* キーマップ定義 */
     keymap {
         compatible = "zmk,keymap";
 
-        // WINDOWS用
-    	DEFAULT_WIN {
+        // Windows用レイヤー
+        DEFAULT_WIN {
             bindings = <
-                // Order when USB is on top
-                // Keys (Upper-right to Lower-left)
-                &mkp MB2   &kp LCTRL   &kp LSHFT    &kp BSPC
-                &mkp MB3   &mo SCROLL &kp LC(N0)   &kp DEL
-                &mkp MB1   &kp TAB    &kp LS(TAB)  &kp RET
-                // Mouse (Left, Right)
+                // USB接続時のキー配置（右上から左下）
+                &mkp MB2   &kp T   &kp RET    &kp C_NEXT
+                &mkp MB3   &kp LS(TAB) &kp LC(N0)   &kp C_PP
+                &mkp MB1   &kp TAB    &kp F  &kp C_PREV
+
+                // マウス操作（コピー・ペースト）
                 &kp LC(C) &kp LC(V)
-                // Stick (Up, Left, Down, Right)
+
+                // スティック操作（上下左右）
                 &kp LS(LC(T)) &kp LS(LC(TAB)) &kp LC(W) &kp LC(TAB)
-                // Lever (Left-side-left to Right-side-right)
+
+                // レバー操作（レイヤー切り替え）
                 &to DEFAULT_WIN &kp F11 &to DEFAULT_MAC
                 &to DEFAULT_WIN &kp F12 &to DEFAULT_MAC
-                // Side (Upper-left, Lower-left, Upper-right, Lower-right)
-                &kp F1 &kp F2 &kp F3 &kp F4
-                // Back (Upper, Lower)
-                &bt BT_SEL 0 &bt BT_SEL 1
-    	    >;
-            sensor-bindings = <&rot_kp LG(Z) LS(LG(Z))>, <&scroll_move_y>, <&rot_kp LG(PLUS) LG(MINUS)>;
-    	};
 
-        // MacOS用
-    	DEFAULT_MAC {
+                // サイドボタン（ファンクションキー）
+                &kp LA(RIGHT) &kp LA(LEFT) &kp LA(TAB) &kp LA(LS(TAB))
+
+                // バックボタン（Bluetoothデバイス選択）
+                &bt BT_SEL 0 &bt BT_SEL 1
+            >;
+
+            // エンコーダーの回転に応じた動作
+            sensor-bindings = <&rot_kp C_VOL_DN C_VOL_UP>, <&scroll_move_y>, <&rot_kp RIGHT LEFT>;
+        };
+
+        // macOS用レイヤー
+        DEFAULT_MAC {
             bindings = <
-                // Key
+                // キー配置（Mac用にGUIキーなどを使用）
                 &mkp MB2   &kp LGUI   &kp LSHFT    &kp BSPC
                 &mkp MB3   &mo SCROLL &kp LG(N0)   &kp DEL
                 &mkp MB1   &kp TAB    &kp LS(TAB)  &kp RET
-                // Mouse
+
+                // マウス操作（Mac用ショートカット）
                 &kp LG(C) &kp LG(V)
-                // Stick
+
+                // スティック操作
                 &kp LS(LG(T)) &kp LS(LC(TAB)) &kp LG(W) &kp LC(TAB)
-                // Lever
+
+                // レバー操作（レイヤー切り替え）
                 &to DEFAULT_WIN &kp F11 &to DEFAULT_MAC
                 &to DEFAULT_WIN &kp F12 &to DEFAULT_MAC
-                // Side
+
+                // サイドボタン
                 &kp F1 &kp F2 &kp F3 &kp F4
-                // Back
+
+                // バックボタン（Bluetoothデバイス選択）
                 &bt BT_SEL 0 &bt BT_SEL 1
-    	    >;
+            >;
 
-            // Encoder ( Upper CCW CW, Middle Left(UP) Right(Down), Left(UP) Right(Down))
+            // エンコーダーの回転に応じた動作
             sensor-bindings = <&rot_kp LG(Z) LS(LG(Z))>, <&scroll_move_y>, <&rot_kp LG(PLUS) LG(MINUS)>;
-    	};
+        };
 
-        // BT設定、スクロールレイヤー
+        // Bluetooth設定やスクロール専用レイヤー
         SETTINGS {
             bindings = <
-                // Key
+                // キーは基本無効化（&none）
                 &none &none &none &none
                 &none &mo SCROLL &none &none
                 &none &none &none &none
-                // Mouse
+
+                // マウス操作なし
                 &none &none
-                // Stick
+
+                // スティック操作なし
                 &none &none &none &none
-                // Lever
+
+                // レバー操作なし
                 &none &none &none
                 &none &none &none
-                // Side
+
+                // サイドボタンなし
                 &none &none &none &none
-                // Back
+
+                // バックボタン（Bluetooth設定クリア）
                 &bt BT_CLR_ALL &bt BT_CLR
-    	    >;
+            >;
+
+            // エンコーダーの回転に応じた動作（左右スクロール含む）
             sensor-bindings = <&rot_kp LEFT RIGHT>, <&scroll_move_y>, <&scroll_move_x>;
-    	};
+        };
     };
 };
